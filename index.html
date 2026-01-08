@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cadastro de Máquinas POS</title>
+  <style>
+    /* =========================
+       THEME TOKENS (DEFAULT: LIGHT)
+       ========================= */
+    :root{
+      --bg:#f4f7ff;
+      --bg2:#eef3ff;
+      --card:#ffffff;
+      --text:#0b1220;
+      --muted:#52627a;
+      --line:rgba(11,18,32,.12);
+
+      --accent:#0ea5e9;
+      --accent2:#7c3aed;
+      --danger:#e11d48;
+      --ok:#059669;
+
+      --shadow: 0 18px 45px rgba(11,18,32,.12);
+      --radius: 18px;
+
+      --field-bg: rgba(255,255,255,.9);
+      --field-border: rgba(11,18,32,.14);
+      --focus: rgba(14,165,233,.25);
+
+      --chip-bg: rgba(11,18,32,.04);
+      --chip-border: rgba(11,18,32,.10);
+    }
+
+    /* DARK as secondary option */
+    html[data-theme="dark"]{
+      --bg:#0b1220;
+      --bg2:#070b14;
+      --card:#0f1b33;
+      --text:#e9efff;
+      --muted:#9fb0d0;
+      --line:rgba(255,255,255,.10);
+
+      --accent:#5dd6ff;
+      --accent2:#9b7bff;
+      --danger:#ff5d7a;
+      --ok:#50f2a3;
+
+      --shadow: 0 20px 50px rgba(0,0,0,.35);
+
+      --field-bg: rgba(10,16,30,.7);
+      --field-border: rgba(255,255,255,.12);
+      --focus: rgba(93,214,255,.14);
+
+      --chip-bg: rgba(255,255,255,.04);
+      --chip-border: rgba(255,255,255,.10);
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 10% 10%, rgba(14,165,233,.16), transparent 60%),
+        radial-gradient(900px 450px at 90% 0%, rgba(124,58,237,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg2), var(--bg) 45%, var(--bg2));
+      color:var(--text);
+      min-height:100vh;
+      padding:28px 16px 60px;
+    }
+
+    html[data-theme="dark"] body{
+      background:
+        radial-gradient(1200px 500px at 10% 10%, rgba(93,214,255,.18), transparent 60%),
+        radial-gradient(900px 450px at 90% 0%, rgba(155,123,255,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg2), var(--bg) 45%, var(--bg2));
+    }
+
+    .wrap{ max-width:1100px; margin:0 auto; }
+
+    header{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    h1{
+      font-size: clamp(20px, 3vw, 30px);
+      line-height:1.1;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size:14px;
+      margin:0;
+    }
+
+    .head-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:10px 12px;
+      border:1px solid var(--chip-border);
+      border-radius:999px;
+      background: var(--chip-bg);
+      color:var(--muted);
+      font-size:13px;
+      user-select:none;
+    }
+    .dot{
+      width:9px;height:9px;border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 4px rgba(14,165,233,.14);
+    }
+    html[data-theme="dark"] .dot{
+      box-shadow: 0 0 0 4px rgba(93,214,255,.12);
+    }
+
+    .theme-btn{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:10px 12px;
+      border:1px solid var(--chip-border);
+      border-radius:999px;
+      background: var(--chip-bg);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+      transition:.15s ease;
+    }
+    .theme-btn:hover{ transform: translateY(-1px); }
+    .theme-icon{
+      width:16px;height:16px;
+      border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display:inline-block;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(255,255,255,.60));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    html[data-theme="dark"] .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+    }
+
+    .card .hd{
+      padding:16px 18px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .card .hd h2{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+
+    .small{
+      color:var(--muted);
+      font-size:12.5px;
+    }
+
+    .bd{ padding:16px 18px 18px; }
+
+    form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+
+    @media (max-width: 720px){
+      form{ grid-template-columns:1fr; }
+    }
+
+    label{
+      display:block;
+      font-size:12.5px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--field-border);
+      background: var(--field-bg);
+      color: var(--text);
+      outline:none;
+      transition: .15s ease;
+      box-shadow: 0 0 0 0 rgba(14,165,233,0);
+    }
+
+    textarea{ min-height:92px; resize:vertical; }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(14,165,233,.65);
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+    html[data-theme="dark"] input:focus,
+    html[data-theme="dark"] select:focus,
+    html[data-theme="dark"] textarea:focus{
+      border-color: rgba(93,214,255,.55);
+    }
+
+    input[readonly]{
+      opacity:.9;
+      cursor:not-allowed;
+      background: color-mix(in oklab, var(--field-bg) 70%, transparent);
+    }
+
+    .hint{
+      font-size:11.5px;
+      color: color-mix(in oklab, var(--text) 55%, transparent);
+    }
+
+    .actions{
+      grid-column: 1 / -1;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:4px;
+    }
+
+    button{
+      border:1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--text);
+      padding:11px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:.15s ease;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    button:hover{ transform: translateY(-1px); }
+    button:active{ transform: translateY(0); }
+
+    .primary{
+      border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+      background: linear-gradient(135deg,
+        color-mix(in oklab, var(--accent) 18%, transparent),
+        color-mix(in oklab, var(--accent2) 12%, transparent)
+      );
+    }
+
+    .danger{
+      border-color: color-mix(in oklab, var(--danger) 35%, transparent);
+      background: color-mix(in oklab, var(--danger) 10%, transparent);
+    }
+
+    .ghost{ background: transparent; }
+
+    .right{
+      margin-left:auto;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .msg{
+      grid-column: 1 / -1;
+      padding:11px 12px;
+      border-radius: 14px;
+      border:1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--muted);
+      font-size:13px;
+      display:none;
+    }
+    .msg.show{ display:block; }
+    .msg.ok{
+      border-color: color-mix(in oklab, var(--ok) 35%, transparent);
+      background: color-mix(in oklab, var(--ok) 12%, transparent);
+      color: color-mix(in oklab, var(--text) 92%, transparent);
+    }
+    .msg.err{
+      border-color: color-mix(in oklab, var(--danger) 35%, transparent);
+      background: color-mix(in oklab, var(--danger) 12%, transparent);
+      color: color-mix(in oklab, var(--text) 92%, transparent);
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      padding:14px 18px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .search{
+      flex:1;
+      min-width: 220px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      font-size:13px;
+    }
+    th, td{
+      text-align:left;
+      padding:12px 12px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+    }
+    th{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+      background: rgba(0,0,0,.02);
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    html[data-theme="dark"] th{
+      background: rgba(255,255,255,.02);
+    }
+
+    .table-wrap{
+      max-height: 520px;
+      overflow:auto;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: color-mix(in oklab, var(--text) 88%, transparent);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .row-actions{
+      display:flex;
+      gap:8px;
+    }
+
+    .mini{
+      padding:8px 10px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .muted{ color:var(--muted); }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    footer{
+      margin-top:14px;
+      color: color-mix(in oklab, var(--text) 55%, transparent);
+      font-size:12px;
+      text-align:center;
+    }
+  
+    /* ===== Invalid field highlight ===== */
+    .is-invalid{
+      border-color: color-mix(in oklab, var(--danger) 55%, transparent) !important;
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 18%, transparent) !important;
+    }
+    form.was-submitted input:invalid,
+    form.was-submitted select:invalid,
+    form.was-submitted textarea:invalid{
+      border-color: color-mix(in oklab, var(--danger) 55%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 18%, transparent);
+    }
+
+  
+    /* ===== QR upload / preview ===== */
+    .qr-box{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .qr-preview{
+      width:92px;
+      height:92px;
+      border-radius:14px;
+      border:1px dashed var(--chip-border);
+      background: color-mix(in oklab, var(--chip-bg) 80%, transparent);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .qr-preview img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      background: transparent;
+    }
+    .qr-empty{
+      font-size:11px;
+      color:var(--muted);
+      padding:8px;
+      text-align:center;
+      line-height:1.2;
+    }
+
+    /* ===== Modal ===== */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      z-index:50;
+    }
+    .modal.show{ display:block; }
+    .modal-backdrop{
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(4px);
+    }
+    .modal-card{
+      position:relative;
+      width:min(560px, calc(100% - 24px));
+      margin: 8vh auto 0;
+      border-radius: 18px;
+      border:1px solid var(--line);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal-hd{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+    }
+    .modal-bd{
+      padding: 14px 16px 18px;
+    }
+    #qrModalImg{
+      width:100%;
+      max-height: 60vh;
+      object-fit:contain;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: color-mix(in oklab, var(--chip-bg) 75%, transparent);
+    }
+
+  </style>
+
+  <script>
+    // Theme (default: light, secondary: dark)
+    (function(){
+      const KEY = "cadastro_pos_theme";
+      const saved = localStorage.getItem(KEY);
+      const theme = (saved === "dark" || saved === "light") ? saved : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <h1>Cadastro de Máquinas POS</h1>
+      <p class="subtitle">Sistema simples para cadastrar POS (máximo: 40), com validações e lista com edição.</p>
+    </div>
+
+    <div class="head-actions">
+      <button type="button" class="theme-btn" id="btnTheme" title="Alternar tema claro/escuro">
+        <span class="theme-icon" aria-hidden="true"></span>
+        <span id="themeLabel">Modo escuro</span>
+      </button>
+
+      <div class="pill" title="Armazena os dados no seu navegador (localStorage).">
+        <span class="dot"></span>
+        <span><b id="count">0</b>/40 cadastradas</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="grid">
+    <!-- FORM -->
+    <div class="card">
+      <div class="hd">
+        <h2 id="formTitle">Novo cadastro</h2>
+        <span class="small">Campos obrigatórios marcados com *</span>
+      </div>
+
+      <div class="bd">
+        <form id="posForm" novalidate>
+          <div class="msg" id="msg"></div>
+
+          <div class="field">
+            <label for="posNome">NOME POS *</label>
+            <select id="posNome" required></select>
+            <div class="hint">Selecione de <b>POS 1</b> até <b>POS 40</b> (não permite duplicado).</div>
+          </div>
+
+          <div class="field">
+            <label for="descricao">Descrição POS</label>
+            <textarea id="descricao" placeholder="Ex: POS do caixa 1 / setor A..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="responsavel">Nome completo do responsável *</label>
+            <input id="responsavel" required maxlength="80" placeholder='Ex: "Luiz Ribeiro da Silva"' />
+          </div>
+
+          <div class="field">
+            <label for="telefone">Telefone do responsável *</label>
+            <input id="telefone" required
+              placeholder="(38) 9 1234-5678"
+              inputmode="tel"
+              pattern="^\(\d{2}\)\s?9\s?\d{4}-\d{4}$"
+              title='Use o formato: (DD) 9 1234-5678' />
+            <div class="hint">Formato obrigatório: <span class="mono">(DD) 9 1234-5678</span></div>
+          </div>
+
+          <div class="field">
+            <label for="serieBpe">Série BPE da máquina (3 a 5) *</label>
+            <input id="serieBpe" required
+              inputmode="numeric"
+              maxlength="5"
+              placeholder="Ex: 210"
+              pattern="^[0-9]{3,5}$"
+              title="Somente números, de 3 a 5 dígitos." />
+          </div>
+
+          <div class="field">
+            <label for="serieNaoFiscal">Série Não Fiscal (automático)</label>
+            <input id="serieNaoFiscal" readonly placeholder="B + Série BPE" />
+            <div class="hint">Gerado automaticamente como <b>B</b> + Série BPE.</div>
+          </div>
+
+          <div class="field">
+            <label for="serial">Serial número (até 9, alfanumérico) *</label>
+            <input id="serial" required
+              maxlength="9"
+              class="mono"
+              placeholder="Ex: 4AC02TT3H"
+              pattern="^[A-Za-z0-9]{1,9}$"
+              title="Máximo 9 caracteres, somente letras e números." />
+          </div>
+
+          <div class="field">
+            <label for="terminal">Número terminal *</label>
+            <input id="terminal" required
+              class="mono"
+              placeholder="Ex: 012667507 ou 01266750-7"
+              inputmode="numeric"
+              maxlength="10"
+              title="Aceita 9 dígitos (somente números) ou o formato XXXXXXXX-X." />
+            <div class="hint">Aceita <span class="mono">9 dígitos</span> ou <span class="mono">XXXXXXXX-X</span>. Ao salvar, fica normalizado.</div>
+          </div>
+
+          <div class="field">
+            <label for="qrFile">Foto / QR Code (imagem)</label>
+            <div class="qr-box">
+              <input id="qrFile" type="file" accept="image/*" />
+              <button type="button" class="mini" id="btnQrClear">Remover foto</button>
+              <div class="qr-preview" id="qrPreview">
+                <div class="qr-empty">Sem imagem<br/>enviada</div>
+              </div>
+            </div>
+            <div class="hint">Você pode enviar uma imagem (ex.: QR Code) para salvar junto com a máquina. O arquivo fica salvo no navegador.</div>
+          </div>
+
+
+          <div class="actions">
+            <button type="submit" class="primary" id="btnSave">Salvar</button>
+            <button type="button" class="ghost" id="btnClear">Limpar</button>
+
+            <div class="right">
+              <button type="button" id="btnExport">Exportar CSV</button>
+              <button type="button" class="danger" id="btnReset">Apagar tudo</button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- LIST -->
+    <div class="card">
+      <div class="hd">
+        <h2>Máquinas cadastradas</h2>
+        <span class="small">Clique em “Editar” para carregar no formulário</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <input id="search" placeholder="Buscar por POS, responsável, serial, terminal..." />
+        </div>
+        <span class="tag"><span class="muted">Ordem:</span>&nbsp;<b>POS</b></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:96px;">POS</th>
+              <th>Responsável</th>
+              <th>Telefone</th>
+              <th style="width:120px;">BPE</th>
+              <th style="width:140px;">Não Fiscal</th>
+              <th style="width:140px;">Serial</th>
+              <th style="width:160px;">Terminal</th>
+              <th style="width:110px;">QR</th>
+              <th style="width:140px;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal QR -->
+  <div class="modal" id="qrModal" aria-hidden="true">
+    <div class="modal-backdrop" data-act="closeqr"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="QR Code">
+      <div class="modal-hd">
+        <b>Imagem / QR Code</b>
+        <button type="button" class="mini" id="qrModalClose" data-act="closeqr">Fechar</button>
+      </div>
+      <div class="modal-bd">
+        <img id="qrModalImg" alt="Imagem do QR Code" />
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Dica: os dados ficam salvos no seu navegador. Para usar em outro PC, exporte o CSV.
+  </footer>
+</div>
+
+<script>
+  const STORAGE_KEY = "cadastro_pos_maquinas_v1"; // cache local (fallback)
+  const API_URL = "/.netlify/functions/pos"; // dados compartilhados (Netlify Functions + Blobs)
+
+// Se você configurou ADMIN_KEY no Netlify, informe a chave abaixo quando solicitado.
+let ADMIN_KEY_CACHE = (() => {
+  try{ return sessionStorage.getItem("ADMIN_KEY") || ""; }catch{ return ""; }
+})();
+
+function getAuthHeaders(){
+  const h = {};
+  if (ADMIN_KEY_CACHE) h["X-Admin-Key"] = ADMIN_KEY_CACHE;
+  return h;
+}
+
+async function ensureAdminKey(){
+  const key = prompt("Este site está protegido. Digite a ADMIN_KEY para gravar/editar:", ADMIN_KEY_CACHE || "");
+  if (key === null) return false;
+  ADMIN_KEY_CACHE = String(key || "").trim();
+  try{ sessionStorage.setItem("ADMIN_KEY", ADMIN_KEY_CACHE); }catch{}
+  return !!ADMIN_KEY_CACHE;
+}
+
+
+const MAX_POS = 40;
+
+  // Theme
+  const THEME_KEY = "cadastro_pos_theme";
+  const btnTheme = document.getElementById("btnTheme");
+  const themeLabel = document.getElementById("themeLabel");
+
+  function currentTheme(){
+    return document.documentElement.getAttribute("data-theme") || "light";
+  }
+  function applyThemeLabel(){
+    // Label indicates the action (what you switch to)
+    const t = currentTheme();
+    themeLabel.textContent = (t === "dark") ? "Modo claro" : "Modo escuro";
+  }
+  btnTheme.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(THEME_KEY, next);
+    applyThemeLabel();
+  });
+  applyThemeLabel();
+
+  const posForm = document.getElementById("posForm");
+  const formTitle = document.getElementById("formTitle");
+  const msg = document.getElementById("msg");
+
+  const posNome = document.getElementById("posNome");
+  const descricao = document.getElementById("descricao");
+  const responsavel = document.getElementById("responsavel");
+  const telefone = document.getElementById("telefone");
+  const serieBpe = document.getElementById("serieBpe");
+  const serieNaoFiscal = document.getElementById("serieNaoFiscal");
+  const serial = document.getElementById("serial");
+  const terminal = document.getElementById("terminal");
+
+
+  const qrFile = document.getElementById("qrFile");
+  const btnQrClear = document.getElementById("btnQrClear");
+  const qrPreview = document.getElementById("qrPreview");
+
+  // Guarda a imagem em DataURL (base64) para salvar no cadastro
+  let qrDataUrl = "";
+
+  const tbody = document.getElementById("tbody");
+  const countEl = document.getElementById("count");
+  const searchEl = document.getElementById("search");
+
+  const btnClear = document.getElementById("btnClear");
+  const btnReset = document.getElementById("btnReset");
+  const btnExport = document.getElementById("btnExport");
+  const btnSave = document.getElementById("btnSave");
+
+  
+
+  function clearInvalidMarks(){
+    posForm.classList.remove("was-submitted");
+    posForm.querySelectorAll(".is-invalid").forEach(el => el.classList.remove("is-invalid"));
+  }
+
+  function markInvalidFields(){
+    posForm.querySelectorAll("input, select, textarea").forEach(el => {
+      // não marca readonly
+      if (el.hasAttribute("readonly")) return;
+      el.classList.toggle("is-invalid", !el.checkValidity());
+    });
+  }
+
+  // Validação "ao digitar": se corrigir, sai o vermelho
+  posForm.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el.matches("input, select, textarea")) return;
+    if (el.hasAttribute("readonly")) return;
+    if (!posForm.classList.contains("was-submitted")) return;
+    el.classList.toggle("is-invalid", !el.checkValidity());
+  });
+
+  posForm.addEventListener("change", (e) => {
+    const el = e.target;
+    if (!el.matches("input, select, textarea")) return;
+    if (el.hasAttribute("readonly")) return;
+    if (!posForm.classList.contains("was-submitted")) return;
+    el.classList.toggle("is-invalid", !el.checkValidity());
+  });
+
+
+// Se o usuário começar a corrigir, remove o vermelho (regras extras serão reavaliadas ao salvar)
+["serieBpe","serieNaoFiscal","serial","terminal","telefone","posNome"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("input", () => el.classList.remove("is-invalid"));
+  el.addEventListener("change", () => el.classList.remove("is-invalid"));
+});
+
+
+let items = [];
+  let editingId = null;
+
+  (async function init(){
+  items = await loadRemote();
+  buildPosOptions();
+  syncSerieNaoFiscal();
+  render();
+  renderQrPreview();
+
+      refreshPosOptions();
+})();
+function showMessage(text, type=""){
+    msg.textContent = text;
+    msg.className = "msg show" + (type ? " " + type : "");
+  }
+  function hideMessage(){
+    msg.className = "msg";
+    msg.textContent = "";
+  }
+
+  function normalizeTerminal(value){
+    // Normaliza qualquer entrada para APENAS 9 dígitos
+    const digits = String(value || "").replace(/\D/g, "").slice(0,9);
+    return digits;
+  }
+
+  function normalizePhone(value){
+    // Normaliza telefone para comparação (somente dígitos)
+    return String(value || "").replace(/\D/g, "");
+  }
+
+
+  function validateTerminalField(){
+    // Valida: exatamente 9 dígitos (pode digitar com hífen, espaços etc.)
+    const digits = normalizeTerminal(terminal.value);
+    const ok = digits.length === 9;
+    terminal.setCustomValidity(ok ? "" : "Número terminal inválido. Digite 9 números (pode usar hífen no formato XXXXXXXX-X).");
+    if (posForm.classList.contains("was-submitted")){
+      terminal.classList.toggle("is-invalid", !ok);
+    }
+    return ok;
+  }
+
+  function formatTerminal(digits9){
+    if (/^\d{9}$/.test(digits9)) return digits9.slice(0,8) + "-" + digits9.slice(8);
+    return digits9 || "";
+  }
+
+  function makeId(){
+    return crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+  }
+
+  function cacheLoad(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch{
+    return [];
+  }
+}
+
+function cacheSave(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }catch{}
+}
+
+async function loadRemote(){
+  try{
+    const res = await fetch(API_URL, { method: "GET" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("Formato inválido");
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch{}
+    return data;
+  }catch(err){
+    showMessage("Não foi possível carregar do servidor agora. Usando cache local deste navegador.", "err");
+    return cacheLoad();
+  }
+}
+
+async function saveRemote(){
+  try{
+    let res = await fetch(API_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+      body: JSON.stringify(items)
+    });
+
+    if (res.status === 401){
+      const ok = await ensureAdminKey();
+      if (!ok) throw new Error("unauthorized");
+      res = await fetch(API_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+        body: JSON.stringify(items)
+      });
+    }
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    cacheSave();
+    return true;
+  }catch(err){
+    cacheSave();
+    showMessage("Falha ao salvar no servidor. Salvei apenas no cache local deste navegador.", "err");
+    return false;
+  }
+}
+}
+  function getUsedValues(exceptId = null){
+  const usedPos = new Set();
+  const usedBpe = new Set();
+  const usedSerial = new Set();
+  const usedTerminal = new Set();
+
+  for (const it of items){
+    if (exceptId && it.id === exceptId) continue;
+    if (it.posNome) usedPos.add(it.posNome);
+    if (it.serieBpe) usedBpe.add(String(it.serieBpe));
+    if (it.serial) usedSerial.add(String(it.serial).toUpperCase());
+    if (it.terminalDigits) usedTerminal.add(String(it.terminalDigits));
+  }
+
+  return { usedPos, usedBpe, usedSerial, usedTerminal };
+}
+
+function refreshPosOptions(){
+  // Esconde/Desabilita POS já usados (para não aparecerem no dropdown)
+  const { usedPos } = getUsedValues(editingId);
+  const current = posNome.value;
+
+  for (const opt of Array.from(posNome.options)){
+    if (!opt.value) continue;
+
+    const isUsed = usedPos.has(opt.value);
+    if (isUsed && opt.value !== current){
+      opt.disabled = true;
+      opt.hidden = true;
+    }else{
+      opt.disabled = false;
+      opt.hidden = false;
+    }
+  }
+}
+
+
+  function buildPosOptions(){
+    posNome.innerHTML = "";
+    const opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.textContent = "Selecione...";
+    opt0.disabled = true;
+    opt0.selected = true;
+    posNome.appendChild(opt0);
+
+    for (let i=1;i<=MAX_POS;i++){
+      const opt = document.createElement("option");
+      opt.value = `POS ${i}`;
+      opt.textContent = `POS ${i}`;
+      posNome.appendChild(opt);
+
+    refreshPosOptions();
+  }
+  }
+
+  function syncSerieNaoFiscal(){
+    const bpe = (serieBpe.value || "").trim();
+    serieNaoFiscal.value = bpe ? ("B" + bpe) : "";
+  }
+
+  function validateForm(){
+    hideMessage();
+    posForm.classList.add("was-submitted");
+    responsavel.value = responsavel.value.trim();
+    telefone.value = telefone.value.trim();
+    serieBpe.value = serieBpe.value.trim();
+    serial.value = serial.value.trim();
+    terminal.value = terminal.value.trim();
+
+    syncSerieNaoFiscal();
+
+    validateTerminalField();
+
+    syncSerieNaoFiscal();
+
+    if (!posForm.checkValidity()){
+      markInvalidFields();
+      const firstInvalid = posForm.querySelector(":invalid");
+      firstInvalid?.focus();
+      showMessage("Revise os campos: existe(m) valor(es) inválido(s) ou obrigatório(s) vazio(s).", "err");
+      return false;
+    }
+
+    if (serieNaoFiscal.value !== ("B" + serieBpe.value)){
+      serieBpe.classList.add("is-invalid");
+      showMessage("Série Não Fiscal não confere com a Série BPE.", "err");
+      return false;
+    }
+
+    markInvalidFields();
+    return true;
+  }
+
+  function clearForm(){
+    editingId = null;
+    formTitle.textContent = "Novo cadastro";
+    btnSave.textContent = "Salvar";
+
+    posForm.reset();
+    posNome.selectedIndex = 0;
+    serieNaoFiscal.value = "";
+    
+    refreshPosOptions();
+hideMessage();
+    terminal.setCustomValidity("");
+    qrDataUrl = "";
+    if (qrFile) qrFile.value = "";
+    renderQrPreview();
+    clearInvalidMarks();
+  }
+
+  async function upsertItem(data){
+    const duplicate = items.find(x => x.posNome === data.posNome && x.id !== data.id);
+    if (duplicate){
+      posNome.classList.add("is-invalid");
+      showMessage(`Já existe cadastro para "${data.posNome}". Escolha outro POS.`, "err");
+      return false;
+    }
+
+// Regras: não permitir duplicar BPE, Não Fiscal, Serial, Terminal e Telefone
+// (mostra qual POS já está usando)
+const otherBpe = items.find(x => x.id !== data.id && String(x.serieBpe) === String(data.serieBpe));
+if (otherBpe){
+  serieBpe.classList.add("is-invalid");
+  const msg = `A Série BPE "${data.serieBpe}" já está em uso no ${otherBpe.posNome} (Responsável: ${otherBpe.responsavel}).`;
+  showMessage(msg, "err");
+  alert(msg);
+  serieBpe.focus();
+  return false;
+}
+
+const otherNF = items.find(x => x.id !== data.id && String(x.serieNaoFiscal || "").toUpperCase() === String(data.serieNaoFiscal || "").toUpperCase());
+if (otherNF){
+  serieNaoFiscal.classList.add("is-invalid");
+  const msg = `A Série Não Fiscal "${data.serieNaoFiscal}" já está em uso no ${otherNF.posNome} (Responsável: ${otherNF.responsavel}).`;
+  showMessage(msg, "err");
+  alert(msg);
+  serieBpe.focus();
+  return false;
+}
+
+const otherSerial = items.find(x => x.id !== data.id && String(x.serial || "").toUpperCase() === String(data.serial || "").toUpperCase());
+if (otherSerial){
+  serial.classList.add("is-invalid");
+  const msg = `O Serial "${data.serial}" já está em uso no ${otherSerial.posNome} (Responsável: ${otherSerial.responsavel}).`;
+  showMessage(msg, "err");
+  alert(msg);
+  serial.focus();
+  return false;
+}
+
+const otherTerminal = items.find(x => x.id !== data.id && String(x.terminalDigits) === String(data.terminalDigits));
+if (otherTerminal){
+  terminal.classList.add("is-invalid");
+  const msg = `O Terminal "${formatTerminal(data.terminalDigits)}" já está em uso no ${otherTerminal.posNome} (Responsável: ${otherTerminal.responsavel}).`;
+  showMessage(msg, "err");
+  alert(msg);
+  terminal.focus();
+  return false;
+}
+
+const telDigits = normalizePhone(data.telefone);
+const otherTel = items.find(x => x.id !== data.id && normalizePhone(x.telefone) === telDigits);
+if (telDigits && otherTel){
+  telefone.classList.add("is-invalid");
+  const msg = `O Telefone "${data.telefone}" já está em uso no ${otherTel.posNome} (Responsável: ${otherTel.responsavel}).`;
+  showMessage(msg, "err");
+  alert(msg);
+  telefone.focus();
+  return false;
+}
+
+if (usedSerial.has(String(data.serial).toUpperCase())){
+  serial.classList.add("is-invalid");
+  showMessage(`O Serial "${data.serial}" já está cadastrado em outra máquina.`, "err");
+  return false;
+}
+
+if (usedTerminal.has(String(data.terminalDigits))){
+  terminal.classList.add("is-invalid");
+  showMessage(`O Terminal "${formatTerminal(data.terminalDigits)}" já está cadastrado em outra máquina.`, "err");
+  return false;
+}
+
+if (!editingId && items.length >= MAX_POS){
+      showMessage("Limite máximo de 40 máquinas atingido.", "err");
+      return false;
+    }
+
+    const idx = items.findIndex(x => x.id === data.id);
+    if (idx >= 0) items[idx] = data;
+    else items.push(data);
+
+    items.sort((a,b) => {
+      const na = parseInt(a.posNome.replace(/\D+/g,""),10);
+      const nb = parseInt(b.posNome.replace(/\D+/g,""),10);
+      return na - nb;
+    });
+
+    await saveRemote();
+    return true;
+  }
+
+  async function removeItem(id){
+    items = items.filter(x => x.id !== id);
+
+    await saveRemote();
+    render();
+  }
+
+  function editItem(id){
+    const it = items.find(x => x.id === id);
+    if (!it) return;
+
+    editingId = id;
+    formTitle.textContent = "Editando cadastro";
+    btnSave.textContent = "Atualizar";
+
+    posNome.value = it.posNome;
+    
+    refreshPosOptions();
+descricao.value = it.descricao || "";
+    responsavel.value = it.responsavel || "";
+    telefone.value = it.telefone || "";
+    serieBpe.value = it.serieBpe || "";
+    syncSerieNaoFiscal();
+    serial.value = it.serial || "";
+    terminal.value = formatTerminal(it.terminalDigits || "");
+
+    qrDataUrl = it.qrDataUrl || "";
+    if (qrFile) qrFile.value = "";
+    renderQrPreview();
+    showMessage("Editando: faça as alterações e clique em Atualizar.", "ok");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function render(){
+    const q = (searchEl.value || "").trim().toLowerCase();
+
+    const filtered = items.filter(it => {
+      if (!q) return true;
+      const hay = [
+        it.posNome,
+        it.descricao,
+        it.responsavel,
+        it.telefone,
+        it.serieBpe,
+        it.serieNaoFiscal,
+        it.serial,
+        it.terminalDigits
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    countEl.textContent = String(items.length);
+
+    tbody.innerHTML = "";
+    if (filtered.length === 0){
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 9;
+      td.className = "muted";
+      td.style.padding = "16px 12px";
+      td.textContent = items.length ? "Nenhum resultado na busca." : "Ainda não há cadastros.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const it of filtered){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="tag"><b>${escapeHtml(it.posNome)}</b></span></td>
+        <td>
+          <div><b>${escapeHtml(it.responsavel)}</b></div>
+          ${it.descricao ? `<div class="muted" style="margin-top:4px">${escapeHtml(it.descricao)}</div>` : ""}
+        </td>
+        <td class="mono">${escapeHtml(it.telefone)}</td>
+        <td class="mono">${escapeHtml(it.serieBpe)}</td>
+        <td class="mono">${escapeHtml(it.serieNaoFiscal)}</td>
+        <td class="mono">${escapeHtml(it.serial)}</td>
+        <td class="mono">${escapeHtml(formatTerminal(it.terminalDigits),
+      (it.qrDataUrl ? "SIM" : "NAO"),
+      (it.qrDataUrl || ""))}</td>
+        <td>
+          ${it.qrDataUrl ? `<button class="mini" data-act="qr" data-id="${it.id}">Ver</button>` : `<span class="muted">-</span>`}
+        </td>
+        <td>
+          <div class="row-actions">
+            <button class="mini" data-act="edit" data-id="${it.id}">Editar</button>
+            <button class="mini danger" data-act="del" data-id="${it.id}">Excluir</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    refreshPosOptions();
+  }
+
+  function escapeHtml(str){
+    return String(str ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function renderQrPreview(){
+    if (!qrPreview) return;
+    if (!qrDataUrl){
+      qrPreview.innerHTML = '<div class="qr-empty">Sem imagem<br/>enviada</div>';
+      return;
+    }
+    qrPreview.innerHTML = '';
+    const img = document.createElement("img");
+    img.src = qrDataUrl;
+    img.alt = "QR Code";
+    qrPreview.appendChild(img);
+  }
+
+  function setQrFromFile(file){
+    if (!file){
+      qrDataUrl = "";
+      renderQrPreview();
+      return;
+    }
+    if (file.size > 1500000){
+      showMessage("Imagem muito grande. Use até ~1,5MB (ideal: QR pequeno).", "err");
+      if (qrFile) qrFile.value = "";
+      return;
+    }
+    if (!file.type || !file.type.startsWith("image/")){
+      showMessage("Envie um arquivo de imagem (PNG/JPG/WebP).", "err");
+      if (qrFile) qrFile.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      qrDataUrl = String(reader.result || "");
+      renderQrPreview();
+      showMessage("Imagem adicionada ao cadastro (não esqueça de salvar).", "ok");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function exportCSV(){
+    if (!items.length){
+      showMessage("Não há dados para exportar.", "err");
+      return;
+    }
+
+    const headers = [
+      "POS",
+      "Descricao",
+      "Responsavel",
+      "Telefone",
+      "SerieBPE",
+      "SerieNaoFiscal",
+      "Serial",
+      "Terminal(9digitos)",
+      "Terminal(formato)",
+      "QR_Presente",
+      "QR_DataURL"
+    ];
+
+    const rows = items.map(it => ([
+      it.posNome,
+      it.descricao || "",
+      it.responsavel,
+      it.telefone,
+      it.serieBpe,
+      it.serieNaoFiscal,
+      it.serial,
+      it.terminalDigits,
+      formatTerminal(it.terminalDigits),
+      (it.qrDataUrl ? "SIM" : "NAO"),
+      (it.qrDataUrl || "")
+    ]));
+
+    const csv = [headers, ...rows]
+      .map(r => r.map(cell => `"${String(cell).replaceAll('"','""')}"`).join(";"))
+      .join("\\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cadastro_pos_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    showMessage("CSV exportado com sucesso.", "ok");
+  }
+
+  // QR upload
+  btnQrClear.addEventListener("click", () => {
+    qrDataUrl = "";
+    if (qrFile) qrFile.value = "";
+    renderQrPreview();
+  });
+
+  qrFile.addEventListener("change", () => {
+    const file = qrFile.files && qrFile.files[0] ? qrFile.files[0] : null;
+    setQrFromFile(file);
+  });
+
+  telefone.addEventListener("input", () => {
+    // Formata automaticamente para: (DD) 9 1234-5678
+    const digits = telefone.value.replace(/\D/g, "").slice(0,11); // 2 (DDD) + 1 (9) + 8
+    const ddd = digits.slice(0,2);
+    const rest = digits.slice(2);
+
+    let out = "";
+    if (ddd.length) out = "(" + ddd;
+    if (ddd.length === 2) out += ")";
+
+    // Após DDD, sempre força o "9"
+    if (rest.length > 0){
+      const after = rest.slice(1).slice(0,8); // ignora o 1º dígito após DDD e coloca 9 fixo
+      out += " 9";
+      if (after.length){
+        const a1 = after.slice(0,4);
+        const a2 = after.slice(4);
+        out += " " + a1;
+        if (a2.length) out += "-" + a2;
+      }
+    }
+
+    telefone.value = out;
+  });
+
+
+  serieBpe.addEventListener("input", () => {
+    serieBpe.value = serieBpe.value.replace(/\D+/g,"").slice(0,5);
+    syncSerieNaoFiscal();
+  });
+
+  terminal.addEventListener("input", () => {
+    // Permite digitar livremente e normaliza para: 9 dígitos (com hífen automático após 8)
+    const digits = terminal.value.replace(/\D/g, "").slice(0,9);
+    terminal.value = digits.length > 8 ? (digits.slice(0,8) + "-" + digits.slice(8)) : digits;
+    validateTerminalField();
+  });
+posForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const terminalDigits = normalizeTerminal(terminal.value); // 9 dígitos (somente números)
+
+    // reforça a validação do terminal (independente do navegador)
+    validateTerminalField();
+
+    const data = {
+      id: editingId || makeId(),
+      posNome: posNome.value,
+      descricao: descricao.value.trim(),
+      responsavel: responsavel.value.trim(),
+      telefone: telefone.value.trim(),
+      serieBpe: serieBpe.value.trim(),
+      serieNaoFiscal: serieNaoFiscal.value.trim(),
+      serial: serial.value.trim(),
+      terminalDigits: terminalDigits,
+      qrDataUrl: qrDataUrl
+    };
+
+    if (terminalDigits.length !== 9){
+      terminal.classList.add("is-invalid");
+      showMessage("Número terminal inválido. Digite 9 números (pode usar hífen no formato XXXXXXXX-X).", "err");
+      terminal.focus();
+      return;
+    }
+
+    if (await upsertItem(data)) {
+      render();
+      showMessage(editingId ? "Cadastro atualizado com sucesso." : "Cadastro salvo com sucesso.", "ok");
+      clearForm();
+    }
+  });
+
+  btnClear.addEventListener("click", clearForm);
+
+  btnReset.addEventListener("click", async () => {
+    const ok = confirm("Tem certeza que deseja APAGAR TODOS os cadastros?");
+    if (!ok) return;
+    items = [];
+    await saveRemote();
+    render();
+    clearForm();
+    showMessage("Todos os dados foram apagados.", "ok");
+  });
+
+  btnExport.addEventListener("click", exportCSV);
+
+  searchEl.addEventListener("input", render);
+
+  // Modal QR
+  const qrModal = document.getElementById("qrModal");
+  const qrModalImg = document.getElementById("qrModalImg");
+
+  function openQrModal(dataUrl){
+    if (!qrModal || !qrModalImg) return;
+    qrModalImg.src = dataUrl;
+    qrModal.classList.add("show");
+    qrModal.setAttribute("aria-hidden", "false");
+  }
+  function closeQrModal(){
+    if (!qrModal) return;
+    qrModal.classList.remove("show");
+    qrModal.setAttribute("aria-hidden", "true");
+    if (qrModalImg) qrModalImg.src = "";
+  }
+
+  document.addEventListener("click", (e) => {
+    const act = e.target?.getAttribute?.("data-act");
+    if (act === "closeqr") closeQrModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeQrModal();
+  });
+
+  tbody.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const act = btn.getAttribute("data-act");
+    const id = btn.getAttribute("data-id");
+
+    if (act === "edit") editItem(id);
+    if (act === "qr"){
+      const it = items.find(x => x.id === id);
+      if (it?.qrDataUrl) openQrModal(it.qrDataUrl);
+      return;
+    }
+    if (act === "del"){
+
+      const it = items.find(x => x.id === id);
+      const ok = confirm(`Excluir o cadastro de "${it?.posNome}"?`);
+      if (!ok) return;
+
+      if (editingId === id) clearForm();
+      await removeItem(id);
+      showMessage("Cadastro excluído.", "ok");
+    }
+  });
+</script>
+</body>
+</html>
